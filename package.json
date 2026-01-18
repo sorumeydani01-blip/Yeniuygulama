@@ -1,0 +1,12 @@
+{
+  "name": "yevmiye-takip",
+  "version": "1.0.0",
+  "description": "Yevmiye takip web uygulaması",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

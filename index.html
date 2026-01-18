@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Yevmiye Takip</title>
+    
+    <!-- Font Awesome İkonları -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- FullCalendar CSS -->
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.all.min.js"></script>
+    
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            --primary-green: #075E54;
+            --light-green: #25D366;
+            --bg-color: #E5DDD5;
+            --white: #FFFFFF;
+            --text-dark: #303030;
+            --text-muted: #667781;
+            --work-day-bg: #DCF8C6;
+            --advance-bg: #FFCBCB;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        /* Header */
+        .header {
+            background-color: var(--primary-green);
+            color: var(--white);
+            padding: 12px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .header-btn {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .header-btn:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        /* Dashboard Cards */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding: 12px;
+            background: var(--white);
+            margin: 12px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 12px 8px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #f5f5f5 0%, #fff 100%);
+        }
+
+        .stat-card.earnings {
+            border-left: 3px solid var(--light-green);
+        }
+
+        .stat-card.advance {
+            border-left: 3px solid #ff6b6b;
+        }
+
+        .stat-card.balance {
+            border-left: 3px solid var(--primary-green);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        /* Calendar Section */
+        .calendar-section {
+            background: var(--white);
+            margin: 12px;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .section-title {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #calendar {
+            max-width: 100%;
+        }
+
+        .fc {
+            font-family: inherit !important;
+        }
+
+        .fc-theme-standard td, .fc-theme-standard th {
+            border-color: #e0e0e0;
+        }
+
+        .fc-day-today {
+            background-color: rgba(7, 94, 84, 0.1) !important;
+        }
+
+        .fc-day-worked {
+            background-color: var(--work-day-bg) !important;
+        }
+
+        .fc-day-advance {
+            background-color: var(--advance-bg) !important;
+        }
+
+        .fc-button-primary {
+            background-color: var(--primary-green) !important;
+            border-color: var(--primary-green) !important;
+        }
+
+        .fc-button-primary:hover {
+            background-color: #054c44 !important;
+        }
+
+        /* History Section */
+        .history-section {
+            background: var(--white);
+            margin: 12px;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            gap: 12px;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .history-icon.work {
+            background-color: var(--work-day-bg);
+            color: #2e7d32;
+        }
+
+        .history-icon.advance {
+            background-color: var(--advance-bg);
+            color: #c62828;
+        }
+
+        .history-icon.note {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .history-content {
+            flex: 1;
+        }
+
+        .history-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .history-date {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .history-amount {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .history-amount.positive {
+            color: #2e7d32;
+        }
+
+        .history-amount.negative {
+            color: #c62828;
+        }
+
+        .history-delete {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .history-delete:hover {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        /* Notes Section */
+        .notes-section {
+            background: var(--white);
+            margin: 12px;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .note-item {
+            background: #fff8e1;
+            border-left: 3px solid #ffc107;
+            padding: 12px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 8px;
+        }
+
+        .note-text {
+            font-size: 14px;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .note-date {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Floating Action Button */
+        .fab-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .fab {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background-color: var(--light-green);
+            border: none;
+            color: var(--white);
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fab:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(37, 211, 102, 0.5);
+        }
+
+        .fab:active {
+            transform: scale(0.95);
+        }
+
+        /* Bottom Sheet Menu */
+        .bottom-sheet {
+            position: fixed;
+            bottom: -100%;
+            left: 0;
+            right: 0;
+            background: var(--white);
+            border-radius: 20px 20px 0 0;
+            padding: 20px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+            z-index: 999;
+            transition: bottom 0.3s ease;
+        }
+
+        .bottom-sheet.active {
+            bottom: 0;
+        }
+
+        .bottom-sheet-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .bottom-sheet-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .bottom-sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .bottom-sheet-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .bottom-sheet-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .menu-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .menu-option {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            border-radius: 12px;
+            background: #f5f5f5;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .menu-option:hover {
+            background: #e8e8e8;
+        }
+
+        .menu-option:active {
+            transform: scale(0.98);
+        }
+
+        .menu-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .menu-icon.work {
+            background-color: var(--work-day-bg);
+            color: #2e7d32;
+        }
+
+        .menu-icon.advance {
+            background-color: var(--advance-bg);
+            color: #c62828;
+        }
+
+        .menu-icon.note {
+            background-color: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .menu-text {
+            flex: 1;
+        }
+
+        .menu-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .menu-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-green);
+        }
+
+        .form-submit {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary-green);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .form-submit:hover {
+            background-color: #054c44;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+                padding: 10px;
+                margin: 10px;
+            }
+
+            .stat-card {
+                padding: 10px 6px;
+            }
+
+            .stat-value {
+                font-size: 14px;
+            }
+
+            .calendar-section, .history-section, .notes-section {
+                margin: 10px;
+                padding: 12px;
+            }
+        }
+
+        @media (min-width: 769px) {
+            body {
+                display: flex;
+                justify-content: center;
+                padding: 20px;
+            }
+
+            .container {
+                width: 100%;
+                max-width: 500px;
+                background-color: #efeae2;
+                min-height: calc(100vh - 40px);
+                border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            }
+
+            .fab-container {
+                right: calc(50% - 250px + 20px);
+            }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 20px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #323232;
+            color: var(--white);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 3000;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* Worker Info */
+        .worker-info {
+            background: var(--primary-green);
+            color: var(--white);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .worker-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .worker-rate {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-title">Yevmiye Takip</div>
+            <div class="header-actions">
+                <button class="header-btn" onclick="openSettings()" title="Ayarlar">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button class="header-btn" onclick="exportPDF()" title="PDF İndir">
+                    <i class="fas fa-file-pdf"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Worker Info -->
+        <div class="worker-info" id="workerInfo">
+            <div>
+                <div class="worker-name" id="workerNameDisplay">İşçi Adı</div>
+                <div class="worker-rate" id="workerRateDisplay">₺0/gün</div>
+            </div>
+            <button class="header-btn" onclick="openSettings()" title="Düzenle">
+                <i class="fas fa-edit"></i>
+            </button>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard">
+            <div class="stat-card earnings">
+                <div class="stat-label">Toplam Hakediş</div>
+                <div class="stat-value" id="totalEarnings">₺0</div>
+            </div>
+            <div class="stat-card advance">
+                <div class="stat-label">Toplam Avans</div>
+                <div class="stat-value" id="totalAdvance">₺0</div>
+            </div>
+            <div class="stat-card balance">
+                <div class="stat-label">Kalan Bakiye</div>
+                <div class="stat-value" id="remainingBalance">₺0</div>
+            </div>
+        </div>
+
+        <!-- Calendar Section -->
+        <div class="calendar-section">
+            <div class="section-title">
+                <i class="fas fa-calendar-alt"></i>
+                Takvim
+            </div>
+            <div id="calendar"></div>
+        </div>
+
+        <!-- History Section -->
+        <div class="history-section">
+            <div class="section-title">
+                <i class="fas fa-history"></i>
+                Son İşlemler
+            </div>
+            <div class="history-list" id="historyList">
+                <div class="empty-state">
+                    <i class="fas fa-receipt"></i>
+                    <p>Henüz işlem bulunmuyor</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes Section -->
+        <div class="notes-section">
+            <div class="section-title">
+                <i class="fas fa-sticky-note"></i>
+                Notlarım
+            </div>
+            <div id="notesList">
+                <div class="empty-state">
+                    <i class="fas fa-note-sticky"></i>
+                    <p>Henüz not eklenmemiş</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Sheet -->
+    <div class="bottom-sheet-overlay" id="bottomSheetOverlay"></div>
+    <div class="bottom-sheet" id="bottomSheet">
+        <div class="bottom-sheet-header">
+            <span class="bottom-sheet-title">Ekle</span>
+            <button class="bottom-sheet-close" onclick="closeBottomSheet()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="menu-options">
+            <div class="menu-option" onclick="showAddWorkForm()">
+                <div class="menu-icon work">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <div class="menu-text">
+                    <div class="menu-title">Yevmiye Ekle</div>
+                    <div class="menu-desc">Bugün veya seçili gün için çalışma ekle</div>
+                </div>
+                <i class="fas fa-chevron-right" style="color: var(--text-muted);"></i>
+            </div>
+            <div class="menu-option" onclick="showAddAdvanceForm()">
+                <div class="menu-icon advance">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <div class="menu-text">
+                    <div class="menu-title">Avans Ekle</div>
+                    <div class="menu-desc">Aldığınız avansı kaydedin</div>
+                </div>
+                <i class="fas fa-chevron-right" style="color: var(--text-muted);"></i>
+            </div>
+            <div class="menu-option" onclick="showAddNoteForm()">
+                <div class="menu-icon note">
+                    <i class="fas fa-pen"></i>
+                </div>
+                <div class="menu-text">
+                    <div class="menu-title">Not Ekle</div>
+                    <div class="menu-desc">Önemli notlarınızı kaydedin</div>
+                </div>
+                <i class="fas fa-chevron-right" style="color: var(--text-muted);"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAB -->
+    <div class="fab-container">
+        <button class="fab" onclick="toggleBottomSheet()">
+            <i class="fas fa-plus"></i>
+        </button>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Uygulama Verileri
+        let appData = {
+            workerName: '',
+            dailyRate: 0,
+            currency: 'TL',
+            records: [],
+            notes: []
+        };
+
+        // Takvim Değişkeni
+        let calendar = null;
+
+        // LocalStorage Anahtarı
+        const STORAGE_KEY = 'yevmiyeTakipData';
+
+        // Sayfa Yüklendiğinde
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            initCalendar();
+            updateDashboard();
+            renderHistory();
+            renderNotes();
+            checkDailyReminder();
+        });
+
+        // Verileri LocalStorage'dan Yükle
+        function loadData() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                appData = JSON.parse(savedData);
+            } else {
+                // İlk kurulum
+                appData.workerName = 'İşçi';
+                appData.dailyRate = 0;
+                saveData();
+            }
+            updateWorkerInfo();
+        }
+
+        // Verileri LocalStorage'a Kaydet
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        }
+
+        // Takvimi Başlat
+        function initCalendar() {
+            const calendarEl = document.getElementById('calendar');
+            
+            calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'tr',
+                firstDay: 0,
+                headerToolbar: {
+                    left: 'prev',
+                    center: 'title',
+                    right: 'next'
+                },
+                height: 'auto',
+                dayCellDidMount: function(info) {
+                    updateDayStyle(info.el, info.date);
+                },
+                dateClick: function(info) {
+                    handleDateClick(info.dateStr);
+                },
+                dayRender: function(info) {
+                    const dateStr = info.date.toISOString().split('T')[0];
+                    const records = appData.records.filter(r => r.date === dateStr);
+                    
+                    if (records.some(r => r.type === 'WORK')) {
+                        info.el.classList.add('fc-day-worked');
+                    }
+                    if (records.some(r => r.type === 'ADVANCE')) {
+                        info.el.classList.add('fc-day-advance');
+                    }
+                }
+            });
+            
+            calendar.render();
+        }
+
+        // Gün Stilini Güncelle
+        function updateDayStyle(el, date) {
+            const dateStr = date.toISOString().split('T')[0];
+            const records = appData.records.filter(r => r.date === dateStr);
+            
+            if (records.some(r => r.type === 'WORK')) {
+                el.style.backgroundColor = '#DCF8C6';
+            } else if (records.some(r => r.type === 'ADVANCE')) {
+                el.style.backgroundColor = '#FFCBCB';
+            }
+        }
+
+        // Tarih Tıklandığında
+        function handleDateClick(dateStr) {
+            const records = appData.records.filter(r => r.date === dateStr);
+            const workRecords = records.filter(r => r.type === 'WORK');
+            
+            if (workRecords.length > 0) {
+                // O gün çalışma varsa, detayları göster
+                showDayDetails(dateStr, records);
+            } else {
+                // Çalışma yoksa, ekleme formunu aç
+                showAddWorkForm(dateStr);
+            }
+        }
+
+        // Gün Detaylarını Göster
+        function showDayDetails(dateStr, records) {
+            let content = `<div style="padding: 10px;">`;
+            content += `<p style="font-weight: bold; margin-bottom: 10px;">📅 ${formatDate(dateStr)}</p>`;
+            
+            if (records.length === 0) {
+                content += '<p>Bu güne ait kayıt bulunmuyor.</p>';
+            } else {
+                records.forEach((record, index) => {
+                    const icon = record.type === 'WORK' ? '💼' : '💵';
+                    const color = record.type === 'WORK' ? 'green' : 'red';
+                    content += `<div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee;">
+                        <span>${icon} ${record.type === 'WORK' ? 'Çalışma' : 'Avans'}</span>
+                        <span style="color: ${color}; font-weight: bold;">${formatCurrency(record.amount)}</span>
+                    </div>`;
+                });
+            }
+            content += `</div>`;
+            
+            Swal.fire({
+                title: 'Gün Detayları',
+                html: content,
+                showCancelButton: true,
+                confirmButtonText: 'Sil',
+                cancelButtonText: 'Kapat',
+                confirmButtonColor: '#c62828',
+                cancelButtonColor: '#667781'
+            }).then((result) => {
+                if (result.isConfirmed && records.length > 0) {
+                    deleteRecordsByDate(dateStr);
+                }
+            });
+        }
+
+        // Tarihe Göre Kayıtları Sil
+        function deleteRecordsByDate(dateStr) {
+            appData.records = appData.records.filter(r => r.date !== dateStr);
+            saveData();
+            calendar.refetchEvents();
+            updateDashboard();
+            renderHistory();
+            showToast('Kayıtlar silindi');
+        }
+
+        // Bottom Sheet Aç/Kapa
+        function toggleBottomSheet() {
+            const bottomSheet = document.getElementById('bottomSheet');
+            const overlay = document.getElementById('bottomSheetOverlay');
+            
+            if (bottomSheet.classList.contains('active')) {
+                closeBottomSheet();
+            } else {
+                bottomSheet.classList.add('active');
+                overlay.classList.add('active');
+            }
+        }
+
+        function closeBottomSheet() {
+            document.getElementById('bottomSheet').classList.remove('active');
+            document.getElementById('bottomSheetOverlay').classList.remove('active');
+        }
+
+        // Ekleme Formlarını Göster
+        function showAddWorkForm(date = null) {
+            closeBottomSheet();
+            
+            const selectedDate = date || new Date().toISOString().split('T')[0];
+            
+            Swal.fire({
+                title: 'Yevmiye Ekle',
+                html: `
+                    <div class="form-group">
+                        <label class="form-label">Tarih</label>
+                        <input type="date" id="workDate" class="form-input" value="${selectedDate}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Miktar (₺)</label>
+                        <input type="number" id="workAmount" class="form-input" placeholder="₺${appData.dailyRate}" value="${appData.dailyRate}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Not (Opsiyonel)</label>
+                        <input type="text" id="workNote" class="form-input" placeholder="Çalışma notu...">
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Ekle',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#075E54',
+                cancelButtonColor: '#667781',
+                didOpen: () => {
+                    // Varsayılan değeri ayarla
+                    if (appData.dailyRate > 0) {
+                        document.getElementById('workAmount').value = appData.dailyRate;
+                    }
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const workDate = document.getElementById('workDate').value;
+                    const workAmount = parseFloat(document.getElementById('workAmount').value) || 0;
+                    const workNote = document.getElementById('workNote').value;
+                    
+                    if (workAmount <= 0) {
+                        showToast('Lütfen geçerli bir miktar girin');
+                        return;
+                    }
+                    
+                    // Aynı tarihte varsa önceki kaydı sil
+                    appData.records = appData.records.filter(r => !(r.date === workDate && r.type === 'WORK'));
+                    
+                    // Yeni kayıt ekle
+                    const record = {
+                        id: Date.now().toString(),
+                        date: workDate,
+                        type: 'WORK',
+                        amount: workAmount,
+                        note: workNote,
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    appData.records.push(record);
+                    saveData();
+                    
+                    // Takvimi güncelle
+                    calendar.refetchEvents();
+                    updateDashboard();
+                    renderHistory();
+                    showToast('Yevmiye eklendi 💼');
+                }
+            });
+        }
+
+        function showAddAdvanceForm() {
+            closeBottomSheet();
+            
+            const today = new Date().toISOString().split('T')[0];
+            
+            Swal.fire({
+                title: 'Avans Ekle',
+                html: `
+                    <div class="form-group">
+                        <label class="form-label">Tarih</label>
+                        <input type="date" id="advanceDate" class="form-input" value="${today}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Miktar (₺)</label>
+                        <input type="number" id="advanceAmount" class="form-input" placeholder="Avans miktarı...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Not (Opsiyonel)</label>
+                        <input type="text" id="advanceNote" class="form-input" placeholder="Avans açıklaması...">
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Ekle',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#075E54',
+                cancelButtonColor: '#667781'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const advanceDate = document.getElementById('advanceDate').value;
+                    const advanceAmount = parseFloat(document.getElementById('advanceAmount').value) || 0;
+                    const advanceNote = document.getElementById('advanceNote').value;
+                    
+                    if (advanceAmount <= 0) {
+                        showToast('Lütfen geçerli bir miktar girin');
+                        return;
+                    }
+                    
+                    const record = {
+                        id: Date.now().toString(),
+                        date: advanceDate,
+                        type: 'ADVANCE',
+                        amount: advanceAmount,
+                        note: advanceNote,
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    appData.records.push(record);
+                    saveData();
+                    
+                    calendar.refetchEvents();
+                    updateDashboard();
+                    renderHistory();
+                    showToast('Avans eklendi 💵');
+                }
+            });
+        }
+
+        function showAddNoteForm() {
+            closeBottomSheet();
+            
+            Swal.fire({
+                title: 'Not Ekle',
+                html: `
+                    <div class="form-group">
+                        <label class="form-label">Notunuz</label>
+                        <textarea id="noteText" class="form-input" rows="3" placeholder="Notunuzu yazın..." style="resize: vertical;"></textarea>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Ekle',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#075E54',
+                cancelButtonColor: '#667781'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const noteText = document.getElementById('noteText').value;
+                    
+                    if (!noteText.trim()) {
+                        showToast('Lütfen bir not yazın');
+                        return;
+                    }
+                    
+                    const note = {
+                        id: Date.now().toString(),
+                        text: noteText,
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    appData.notes.push(note);
+                    saveData();
+                    
+                    renderNotes();
+                    showToast('Not eklendi 📝');
+                }
+            });
+        }
+
+        // Ayarları Aç
+        function openSettings() {
+            Swal.fire({
+                title: 'Ayarlar',
+                html: `
+                    <div class="form-group">
+                        <label class="form-label">İşçi Adı</label>
+                        <input type="text" id="settingName" class="form-input" value="${appData.workerName}" placeholder="Adınız...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Günlük Yevmiye (₺)</label>
+                        <input type="number" id="settingRate" class="form-input" value="${appData.dailyRate}" placeholder="Günlük ücret...">
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Kaydet',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#075E54',
+                cancelButtonColor: '#667781'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    appData.workerName = document.getElementById('settingName').value;
+                    appData.dailyRate = parseFloat(document.getElementById('settingRate').value) || 0;
+                    
+                    saveData();
+                    updateWorkerInfo();
+                    showToast('Ayarlar kaydedildi');
+                }
+            });
+        }
+
+        // İşçi Bilgilerini Güncelle
+        function updateWorkerInfo() {
+            document.getElementById('workerNameDisplay').textContent = appData.workerName || 'İşçi';
+            document.getElementById('workerRateDisplay').textContent = `${formatCurrency(appData.dailyRate)}/gün`;
+        }
+
+        // Dashboard Güncelle
+        function updateDashboard() {
+            const works = appData.records.filter(r => r.type === 'WORK');
+            const advances = appData.records.filter(r => r.type === 'ADVANCE');
+            
+            const totalEarnings = works.reduce((sum, r) => sum + r.amount, 0);
+            const totalAdvance = advances.reduce((sum, r) => sum + r.amount, 0);
+            const remainingBalance = totalEarnings - totalAdvance;
+            
+            document.getElementById('totalEarnings').textContent = formatCurrency(totalEarnings);
+            document.getElementById('totalAdvance').textContent = formatCurrency(totalAdvance);
+            document.getElementById('remainingBalance').textContent = formatCurrency(remainingBalance);
+        }
+
+        // Geçmişi Render Et
+        function renderHistory() {
+            const historyList = document.getElementById('historyList');
+            
+            if (appData.records.length === 0) {
+                historyList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p>Henüz işlem bulunmuyor</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Son eklenenler en üstte
+            const sortedRecords = [...appData.records].sort((a, b) => 
+                new Date(b.createdAt) - new Date(a.createdAt)
+            ).slice(0, 10);
+            
+            historyList.innerHTML = sortedRecords.map(record => {
+                const iconClass = record.type === 'WORK' ? 'work' : 'advance';
+                const icon = record.type === 'WORK' ? 'fa-briefcase' : 'fa-money-bill-wave';
+                const title = record.type === 'WORK' ? 'Yevmiye' : 'Avans';
+                const amountClass = record.type === 'WORK' ? 'positive' : 'negative';
+                const amountPrefix = record.type === 'WORK' ? '+' : '-';
+                const note = record.note ? `<div style="font-size: 11px; color: var(--text-muted);">${record.note}</div>` : '';
+                
+                return `
+                    <div class="history-item">
+                        <div class="history-icon ${iconClass}">
+                            <i class="fas ${icon}"></i>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-title">${title}</div>
+                            <div class="history-date">${formatDate(record.date)}</div>
+                            ${note}
+                        </div>
+                        <div class="history-amount ${amountClass}">${amountPrefix}${formatCurrency(record.amount)}</div>
+                        <button class="history-delete" onclick="deleteRecord('${record.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Notları Render Et
+        function renderNotes() {
+            const notesList = document.getElementById('notesList');
+            
+            if (appData.notes.length === 0) {
+                notesList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-note-sticky"></i>
+                        <p>Henüz not eklenmemiş</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const sortedNotes = [...appData.notes].sort((a, b) => 
+                new Date(b.createdAt) - new Date(a.createdAt)
+            );
+            
+            notesList.innerHTML = sortedNotes.map(note => `
+                <div class="note-item">
+                    <div class="note-text">${escapeHtml(note.text)}</div>
+                    <div class="note-date">${formatDateTime(note.createdAt)}</div>
+                </div>
+            `).join('');
+        }
+
+        // Kayıt Sil
+        function deleteRecord(id) {
+            Swal.fire({
+                title: 'Kaydı sil?',
+                text: 'Bu işlem geri alınamaz.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Sil',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#c62828',
+                cancelButtonColor: '#667781'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    appData.records = appData.records.filter(r => r.id !== id);
+                    saveData();
+                    calendar.refetchEvents();
+                    updateDashboard();
+                    renderHistory();
+                    showToast('Kayıt silindi');
+                }
+            });
+        }
+
+        // Not Sil
+        function deleteNote(id) {
+            appData.notes = appData.notes.filter(n => n.id !== id);
+            saveData();
+            renderNotes();
+            showToast('Not silindi');
+        }
+
+        // PDF Dışa Aktar
+        function exportPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Başlık
+            doc.setFontSize(18);
+            doc.setTextColor(7, 94, 84);
+            doc.text('Yevmiye Raporu', 105, 20, { align: 'center' });
+            
+            // İşçi Bilgileri
+            doc.setFontSize(12);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`İşçi: ${appData.workerName}`, 14, 35);
+            doc.text(`Tarih: ${new Date().toLocaleDateString('tr-TR')}`, 14, 42);
+            doc.text(`Günlük Ücret: ${formatCurrency(appData.dailyRate)}`, 14, 49);
+            
+            // Özet
+            const works = appData.records.filter(r => r.type === 'WORK');
+            const advances = appData.records.filter(r => r.type === 'ADVANCE');
+            const totalEarnings = works.reduce((sum, r) => sum + r.amount, 0);
+            const totalAdvance = advances.reduce((sum, r) => sum + r.amount, 0);
+            const remaining = totalEarnings - totalAdvance;
+            
+            doc.setFontSize(11);
+            doc.text(`Çalışılan Gün: ${works.length}`, 14, 62);
+            doc.text(`Toplam Hakediş: ${formatCurrency(totalEarnings)}`, 14, 69);
+            doc.text(`Toplam Avans: ${formatCurrency(totalAdvance)}`, 14, 76);
+            doc.setFontSize(12);
+            doc.setTextColor(7, 94, 84);
+            doc.text(`Kalan Bakiye: ${formatCurrency(remaining)}`, 14, 85);
+            
+            // Tablo
+            const tableData = appData.records
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .map(r => [
+                    formatDate(r.date),
+                    r.type === 'WORK' ? 'Yevmiye' : 'Avans',
+                    r.note || '-',
+                    r.type === 'WORK' ? `+${formatCurrency(r.amount)}` : `-${formatCurrency(r.amount)}`
+                ]);
+            
+            doc.autoTable({
+                startY: 95,
+                head: [['Tarih', 'Tür', 'Not', 'Miktar']],
+                body: tableData,
+                theme: 'striped',
+                headStyles: { fillColor: [7, 94, 84] },
+                alternateRowStyles: { fillColor: [245, 245, 245] }
+            });
+            
+            // Dosya adı
+            const fileName = `yevmiye_raporu_${new Date().toISOString().split('T')[0]}.pdf`;
+            doc.save(fileName);
+            
+            showToast('PDF indirildi 📄');
+        }
+
+        // Günlük Hatırlatma
+        function checkDailyReminder() {
+            const today = new Date().toISOString().split('T')[0];
+            const hasWorkToday = appData.records.some(r => r.date === today && r.type === 'WORK');
+            
+            // Eğer bugün çalışma yoksa ve saat 18:00'den sonraysa hatırlat
+            const now = new Date();
+            const hour = now.getHours();
+            
+            if (!hasWorkToday && hour >= 18) {
+                // Son hatırlatma zamanını kontrol et
+                const lastReminder = localStorage.getItem('lastDailyReminder');
+                const todayStr = new Date().toDateString();
+                
+                if (lastReminder !== todayStr) {
+                    Swal.fire({
+                        title: '⏰ Günlük Hatırlatma',
+                        text: 'Bugün çalışma kaydı eklemediniz. Hemen eklemek ister misiniz?',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonText: 'Evet, ekle',
+                        cancelButtonText: 'Hayır',
+                        confirmButtonColor: '#075E54',
+                        cancelButtonColor: '#667781'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            showAddWorkForm(today);
+                        }
+                        localStorage.setItem('lastDailyReminder', todayStr);
+                    });
+                }
+            }
+        }
+
+        // Toast Göster
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Yardımcı Fonksiyonlar
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('tr-TR', {
+                style: 'currency',
+                currency: 'TRY',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('tr-TR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        }
+
+        function formatDateTime(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('tr-TR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Bottom Sheet Overlay tıklandığında kapat
+        document.getElementById('bottomSheetOverlay').addEventListener('click', closeBottomSheet);
+    </script>
+</body>
+</html>
